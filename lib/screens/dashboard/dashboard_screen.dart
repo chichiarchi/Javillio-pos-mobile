@@ -266,7 +266,7 @@ class DashboardScreenState extends State<DashboardScreen>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0072FF), Color(0xFF00C6FF)],
+          colors: [Color(0xFF0D7A5F), Color(0xFF0EA5A0)],
         ),
       ),
       child: SafeArea(
@@ -301,7 +301,7 @@ class DashboardScreenState extends State<DashboardScreen>
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Archer POS',
+                          'Javillo POS',
                           style: GoogleFonts.inter(
                             fontSize: isTablet ? 22 : 18,
                             fontWeight: FontWeight.w800,
@@ -505,7 +505,7 @@ class DashboardScreenState extends State<DashboardScreen>
             border: isDark ? Border.all(color: const Color(0xFF334155)) : null,
             boxShadow: [
               BoxShadow(
-                color: isDark ? Colors.black.withOpacity(0.2) : const Color(0xFF0072FF).withOpacity(0.06),
+                color: isDark ? Colors.black.withOpacity(0.2) : const Color(0xFF0D7A5F).withOpacity(0.06),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
               ),
@@ -519,7 +519,7 @@ class DashboardScreenState extends State<DashboardScreen>
                 height: isTablet ? 60 : 50,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0072FF), Color(0xFF00C6FF)],
+                    colors: [Color(0xFF0D7A5F), Color(0xFF0EA5A0)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),

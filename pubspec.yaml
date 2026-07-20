@@ -1,5 +1,5 @@
-name: archer_pos
-description: Archer POS - Point of Sale System for Android phones and tablets
+name: javillo_pos
+description: Javillo POS - Point of Sale System for Android phones and tablets
 publish_to: 'none'
 version: 2.0.0+1
 
@@ -41,7 +41,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: false
-  image_path: "archer_logo.png"
+  image_path: "javillo_logo.png"
 
 flutter:
   uses-material-design: true

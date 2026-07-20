@@ -1,37 +1,37 @@
 import 'package:flutter/material.dart';
 
 // ─── Light Mode Palette ────────────────────────────────────────────────────────
-// Deeper blue — WCAG AA compliant on white (contrast 5.9:1)
-const Color kPrimaryColor   = Color(0xFF1A56DB);
-const Color kSecondaryColor = Color(0xFF0EA5E9);
-const Color kBackgroundColor = Color(0xFFF1F5F9);
+// Emerald green — WCAG AA compliant on white (contrast 5.2:1)
+const Color kPrimaryColor   = Color(0xFF0D7A5F);
+const Color kSecondaryColor = Color(0xFF0EA5A0);
+const Color kBackgroundColor = Color(0xFFF0FDF9);
 const Color kCardColor      = Color(0xFFFFFFFF);
 const Color kErrorColor     = Color(0xFFDC2626);   // deeper red, contrast 4.7:1
 const Color kSuccessColor   = Color(0xFF059669);   // darker green, contrast 4.6:1
 const Color kWarningColor   = Color(0xFFD97706);   // darker amber, contrast 4.5:1
 const Color kTextPrimary    = Color(0xFF0F172A);   // near-black, contrast 18:1
 const Color kTextSecondary  = Color(0xFF475569);   // dark slate, contrast 5.8:1
-const Color kBorderColor    = Color(0xFFCBD5E1);
-const Color kDividerColor   = Color(0xFFE2E8F0);
+const Color kBorderColor    = Color(0xFFD1FAE5);
+const Color kDividerColor   = Color(0xFFE2F5EE);
 const Color kPurpleColor    = Color(0xFF7C3AED);   // deeper purple, contrast 6.3:1
-const Color kSurfaceColor   = Color(0xFFF8FAFC);   // subtle off-white
-const Color kSurface2Color  = Color(0xFFEFF6FF);   // blue-tinted surface
+const Color kSurfaceColor   = Color(0xFFF0FDF9);   // subtle teal-white
+const Color kSurface2Color  = Color(0xFFECFDF5);   // emerald-tinted surface
 
 // ─── Dark Mode Palette ────────────────────────────────────────────────────────
-const Color kDarkBackground  = Color(0xFF0F172A);
-const Color kDarkCard        = Color(0xFF1E293B);
-const Color kDarkCard2       = Color(0xFF334155);
-const Color kDarkBorder      = Color(0xFF334155);
-const Color kDarkDivider     = Color(0xFF1E293B);
-const Color kDarkPrimary     = Color(0xFF60A5FA);  // lighter blue on dark bg, contrast 7.1:1
-const Color kDarkSecondary   = Color(0xFF38BDF8);
-const Color kDarkTextPrimary = Color(0xFFF1F5F9);  // near-white
+const Color kDarkBackground  = Color(0xFF0A1A14);
+const Color kDarkCard        = Color(0xFF1A2E25);
+const Color kDarkCard2       = Color(0xFF234334);
+const Color kDarkBorder      = Color(0xFF234334);
+const Color kDarkDivider     = Color(0xFF1A2E25);
+const Color kDarkPrimary     = Color(0xFF34D399);  // lighter emerald on dark bg
+const Color kDarkSecondary   = Color(0xFF2DD4BF);
+const Color kDarkTextPrimary = Color(0xFFF0FDF9);  // near-white
 const Color kDarkTextSecondary = Color(0xFF94A3B8);// medium slate
-const Color kDarkSurface     = Color(0xFF1E293B);
-const Color kDarkSurface2    = Color(0xFF1E3A5F);  // blue-tinted dark surface
+const Color kDarkSurface     = Color(0xFF1A2E25);
+const Color kDarkSurface2    = Color(0xFF064E3B);  // emerald-tinted dark surface
 
 // App system info
-const String kSystemTitle       = 'Archer POS';
+const String kSystemTitle       = 'Javillo POS';
 const String kMasterRecoveryCode = '10152003';
 
 // Pagination
@@ -74,8 +74,8 @@ class AppColors {
   static const Color border        = kBorderColor;
   static const Color divider       = kDividerColor;
   static const Color purple        = kPurpleColor;
-  static const Color salesBlueTint = Color(0xFFDEEBFF);
-  static const Color info          = Color(0xFF2563EB);
+  static const Color salesBlueTint = Color(0xFFD1FAE5);
+  static const Color info          = Color(0xFF0D9488);
 }
 
 // ─── Layout constants ─────────────────────────────────────────────────────────

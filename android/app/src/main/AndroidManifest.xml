@@ -8,7 +8,7 @@
         android:anyDensity="true" />
 
     <application
-        android:label="Archer POS"
+        android:label="Javillo POS"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:theme="@style/LaunchTheme"

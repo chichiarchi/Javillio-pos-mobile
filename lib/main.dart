@@ -27,20 +27,20 @@ void main() async {
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: const ArcherPOSApp(),
+      child: const JavilloPOSApp(),
     ),
   );
 }
 
-class ArcherPOSApp extends StatelessWidget {
-  const ArcherPOSApp({super.key});
+class JavilloPOSApp extends StatelessWidget {
+  const JavilloPOSApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, _) {
         return MaterialApp(
-          title: 'Archer POS',
+          title: 'Javillo POS',
           debugShowCheckedModeBanner: false,
           themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           theme: _buildLightTheme(),
@@ -56,8 +56,8 @@ class ArcherPOSApp extends StatelessWidget {
     final base = ThemeData.light(useMaterial3: false);
     return base.copyWith(
       colorScheme: const ColorScheme.light(
-        primary:    Color(0xFF1A56DB),
-        secondary:  Color(0xFF0EA5E9),
+        primary:    Color(0xFF0D7A5F),
+        secondary:  Color(0xFF0EA5A0),
         surface:    Color(0xFFFFFFFF),
         error:      Color(0xFFDC2626),
         onPrimary:  Colors.white,
@@ -95,7 +95,7 @@ class ArcherPOSApp extends StatelessWidget {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1A56DB),
+          backgroundColor: const Color(0xFF0D7A5F),
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -116,7 +116,7 @@ class ArcherPOSApp extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF1A56DB), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF0D7A5F), width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         hintStyle: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 15),
@@ -125,24 +125,24 @@ class ArcherPOSApp extends StatelessWidget {
       dividerTheme: const DividerThemeData(color: Color(0xFFE2E8F0), thickness: 1),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.selected) ? const Color(0xFF1A56DB) : Colors.white),
+            s.contains(WidgetState.selected) ? const Color(0xFF0D7A5F) : Colors.white),
         trackColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.selected) ? const Color(0xFF1A56DB).withOpacity(0.4) : const Color(0xFFCBD5E1)),
+            s.contains(WidgetState.selected) ? const Color(0xFF0D7A5F).withOpacity(0.4) : const Color(0xFFCBD5E1)),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: Colors.white,
-        selectedItemColor: Color(0xFF1A56DB),
+        selectedItemColor: Color(0xFF0D7A5F),
         unselectedItemColor: Color(0xFF94A3B8),
         type: BottomNavigationBarType.fixed,
         elevation: 8,
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: Colors.white,
-        selectedIconTheme: const IconThemeData(color: Color(0xFF1A56DB)),
+        selectedIconTheme: const IconThemeData(color: Color(0xFF0D7A5F)),
         unselectedIconTheme: const IconThemeData(color: Color(0xFF94A3B8)),
-        selectedLabelTextStyle: GoogleFonts.inter(color: const Color(0xFF1A56DB), fontWeight: FontWeight.w700, fontSize: 11),
+        selectedLabelTextStyle: GoogleFonts.inter(color: const Color(0xFF0D7A5F), fontWeight: FontWeight.w700, fontSize: 11),
         unselectedLabelTextStyle: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11),
-        indicatorColor: const Color(0xFFDBEAFE),
+        indicatorColor: const Color(0xFFD1FAE5),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: Colors.white,
@@ -176,8 +176,8 @@ class ArcherPOSApp extends StatelessWidget {
     final base = ThemeData.dark(useMaterial3: false);
     return base.copyWith(
       colorScheme: const ColorScheme.dark(
-        primary:     Color(0xFF60A5FA),
-        secondary:   Color(0xFF38BDF8),
+        primary:     Color(0xFF34D399),
+        secondary:   Color(0xFF2DD4BF),
         surface:     Color(0xFF1E293B),
         error:       Color(0xFFF87171),
         onPrimary:   Color(0xFF0F172A),
@@ -215,7 +215,7 @@ class ArcherPOSApp extends StatelessWidget {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF60A5FA),
+          backgroundColor: const Color(0xFF34D399),
           foregroundColor: const Color(0xFF0F172A),
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -236,7 +236,7 @@ class ArcherPOSApp extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF60A5FA), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF34D399), width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 15),
@@ -245,24 +245,24 @@ class ArcherPOSApp extends StatelessWidget {
       dividerTheme: const DividerThemeData(color: Color(0xFF334155), thickness: 1),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.selected) ? const Color(0xFF60A5FA) : const Color(0xFF475569)),
+            s.contains(WidgetState.selected) ? const Color(0xFF34D399) : const Color(0xFF475569)),
         trackColor: WidgetStateProperty.resolveWith((s) =>
-            s.contains(WidgetState.selected) ? const Color(0xFF60A5FA).withOpacity(0.4) : const Color(0xFF334155)),
+            s.contains(WidgetState.selected) ? const Color(0xFF34D399).withOpacity(0.4) : const Color(0xFF334155)),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: Color(0xFF1E293B),
-        selectedItemColor: Color(0xFF60A5FA),
+        selectedItemColor: Color(0xFF34D399),
         unselectedItemColor: Color(0xFF64748B),
         type: BottomNavigationBarType.fixed,
         elevation: 8,
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: const Color(0xFF1E293B),
-        selectedIconTheme: const IconThemeData(color: Color(0xFF60A5FA)),
+        selectedIconTheme: const IconThemeData(color: Color(0xFF34D399)),
         unselectedIconTheme: const IconThemeData(color: Color(0xFF64748B)),
-        selectedLabelTextStyle: GoogleFonts.inter(color: const Color(0xFF60A5FA), fontWeight: FontWeight.w700, fontSize: 11),
+        selectedLabelTextStyle: GoogleFonts.inter(color: const Color(0xFF34D399), fontWeight: FontWeight.w700, fontSize: 11),
         unselectedLabelTextStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 11),
-        indicatorColor: const Color(0xFF1E3A5F),
+        indicatorColor: const Color(0xFF064E3B),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: const Color(0xFF1E293B),

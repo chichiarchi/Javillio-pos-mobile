@@ -29,7 +29,7 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
   
   List<Map<String, dynamic>> _allCustomers = [];
   int? _selectedCustomerId;
-  bool _isNewCustomer = false;
+  bool _isNewCustomer = true;
   double _amountPaid = 0.0;
   double _balanceDue = 0.0;
   double _change = 0.0;
@@ -325,11 +325,11 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
               children: [
                 Expanded(
                   child: ChoiceChip(
-                    label: const Text('Select Existing'),
-                    selected: !_isNewCustomer,
+                    label: const Text('Add New Customer'),
+                    selected: _isNewCustomer,
                     onSelected: (val) {
                       setState(() {
-                        _isNewCustomer = false;
+                        _isNewCustomer = true;
                       });
                     },
                   ),
@@ -337,11 +337,11 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ChoiceChip(
-                    label: const Text('Add New Customer'),
-                    selected: _isNewCustomer,
+                    label: const Text('Select Existing'),
+                    selected: !_isNewCustomer,
                     onSelected: (val) {
                       setState(() {
-                        _isNewCustomer = true;
+                        _isNewCustomer = false;
                       });
                     },
                   ),
@@ -496,6 +496,29 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
       );
     }
 
+    // Build the numpad as a fixed widget that is always the same size
+    // regardless of what happens in the left form column.
+    Widget numpadPanel = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Enter Cash Paid',
+          style: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: cs.onSurface.withOpacity(0.8),
+          ),
+        ),
+        const SizedBox(height: 16),
+        NumericKeypad(
+          controller: _cashController,
+          onSubmit: _onConfirm,
+          isDecimal: true,
+          formatAsThousands: true,
+        ),
+      ],
+    );
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 24,
@@ -503,42 +526,38 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
       child: Container(
         constraints: BoxConstraints(maxWidth: useSideBySide ? 850 : 500),
         padding: const EdgeInsets.all(24),
-        child: SingleChildScrollView(
-          child: useSideBySide
-              ? Row(
+        child: useSideBySide
+            // ── Tablet landscape: fixed-height side-by-side layout ──────────
+            // Use a Row where the LEFT column is scrollable and the RIGHT
+            // numpad column is anchored to the top with a fixed intrinsic
+            // height so it NEVER moves when the left column grows.
+            ? ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 560),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Left: scrollable form — can grow freely inside the fixed box
                     Expanded(
                       flex: 5,
-                      child: buildFormContent(),
+                      child: SingleChildScrollView(
+                        child: buildFormContent(),
+                      ),
                     ),
                     const SizedBox(width: 24),
+                    // Right: numpad — pinned to the top, never shifts
                     Expanded(
                       flex: 4,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Enter Cash Paid',
-                            style: GoogleFonts.inter(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: cs.onSurface.withOpacity(0.8),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          NumericKeypad(
-                            controller: _cashController,
-                            onSubmit: _onConfirm,
-                            isDecimal: true,
-                            formatAsThousands: true,
-                          ),
-                        ],
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: numpadPanel,
                       ),
                     ),
                   ],
-                )
-              : Column(
+                ),
+              )
+            // ── Phone / portrait: stacked layout ────────────────────────────
+            : SingleChildScrollView(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -564,7 +583,7 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
                     ),
                   ],
                 ),
-        ),
+              ),
       ),
     );
   }

@@ -500,7 +500,7 @@ class AccountScreenState extends State<AccountScreen> {
   Future<void> _exportDatabase() async {
     try {
       final dbPath = await getDatabasesPath();
-      final sourcePath = p.join(dbPath, 'archer_pos.db');
+      final sourcePath = p.join(dbPath, 'javillo_pos.db');
       final sourceFile = File(sourcePath);
 
       if (!await sourceFile.exists()) {
@@ -510,9 +510,9 @@ class AccountScreenState extends State<AccountScreen> {
 
       if (Platform.isAndroid) {
         // Use native Android MediaStore channel to save directly to local Downloads folder
-        const platformChannel = MethodChannel('com.example.archer_pos/file_export');
+        const platformChannel = MethodChannel('com.example.javillo_pos/file_export');
         final timestamp = DateTime.now().toIso8601String().replaceAll(RegExp(r'[-:T.]'), '_').substring(0, 15);
-        final fileName = 'archer_pos_backup_$timestamp.db';
+        final fileName = 'javillo_pos_backup_$timestamp.db';
         
         setState(() => _isLoading = true);
         final bool? success = await platformChannel.invokeMethod<bool>('exportToDownloads', {
@@ -531,7 +531,7 @@ class AccountScreenState extends State<AccountScreen> {
         final bytes = await sourceFile.readAsBytes();
         final outputFile = await FilePicker.platform.saveFile(
           dialogTitle: 'Select location to save database backup:',
-          fileName: 'archer_pos_backup.db',
+          fileName: 'javillo_pos_backup.db',
           bytes: bytes,
         );
 
@@ -959,7 +959,7 @@ class AccountScreenState extends State<AccountScreen> {
                                   controller: _r2BucketController,
                                   decoration: InputDecoration(
                                     labelText: 'Bucket Name',
-                                    hintText: 'archerpos',
+                                    hintText: 'javillopos',
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
                                 ),
@@ -970,7 +970,7 @@ class AccountScreenState extends State<AccountScreen> {
                                   controller: _r2FileNameController,
                                   decoration: InputDecoration(
                                     labelText: 'File Name',
-                                    hintText: 'archer_pos_latest.db',
+                                    hintText: 'javillo_pos_latest.db',
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
                                 ),
@@ -1099,7 +1099,7 @@ class AccountScreenState extends State<AccountScreen> {
                 ElevatedButton.icon(
                   onPressed: _handleSignOut,
                   icon: const Icon(Icons.exit_to_app, size: 20),
-                  label: Text('SIGN OUT OF ARCHER POS', style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 15)),
+                  label: Text('SIGN OUT OF JAVILLO POS', style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 15)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFDC2626),
                     foregroundColor: Colors.white,

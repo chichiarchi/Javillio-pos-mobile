@@ -49,7 +49,7 @@ class EscPosGenerator {
 }
 
 class ReceiptPrinter {
-  static const _printerChannel = MethodChannel('com.example.archer_pos/printer');
+  static const _printerChannel = MethodChannel('com.example.javillo_pos/printer');
 
   static Future<void> printReceipt({
     required int saleId,
@@ -67,7 +67,7 @@ class ReceiptPrinter {
     // 58mm printer has 32 columns wide using Font A (standard)
     
     // Title centered, bold, tall size (no double-width to avoid wrapping on 58mm paper)
-    gen.line('ARCHERMART', bold: true, align: 1, doubleHeight: true);
+    gen.line('JAVILLOMART', bold: true, align: 1, doubleHeight: true);
     gen.line('--------------------------------', align: 1); // 32 characters
 
     // Metadata

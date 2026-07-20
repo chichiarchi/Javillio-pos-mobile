@@ -1,4 +1,4 @@
-package com.example.archer_pos
+package com.example.javillo_pos
 
 import android.content.ContentValues
 import android.net.Uri
@@ -26,9 +26,9 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val BEEP_CHANNEL = "com.example.archer_pos/beep"
-    private val PRINTER_CHANNEL = "com.example.archer_pos/printer"
-    private val ACTION_USB_PERMISSION = "com.example.archer_pos.USB_PERMISSION"
+    private val BEEP_CHANNEL = "com.example.javillo_pos/beep"
+    private val PRINTER_CHANNEL = "com.example.javillo_pos/printer"
+    private val ACTION_USB_PERMISSION = "com.example.javillo_pos.USB_PERMISSION"
     
     private var toneGen: ToneGenerator? = null
     private var pendingPrintBytes: ByteArray? = null
@@ -89,7 +89,7 @@ class MainActivity : FlutterActivity() {
             // ignore
         }
 
-        val FILE_CHANNEL = "com.example.archer_pos/file_export"
+        val FILE_CHANNEL = "com.example.javillo_pos/file_export"
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FILE_CHANNEL).setMethodCallHandler { call, result ->
             if (call.method == "exportToDownloads") {
                 val sourceFilePath = call.argument<String>("sourcePath")

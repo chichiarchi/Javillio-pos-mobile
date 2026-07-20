@@ -20,8 +20,8 @@ class R2SyncService {
   static const String keyLastSyncDate = 'r2_last_sync_date';
 
   // Default values
-  static const String defaultBucket = 'archerpos';
-  static const String defaultFileName = 'archer_pos_latest.db';
+  static const String defaultBucket = 'javillopos';
+  static const String defaultFileName = 'javillo_pos_latest.db';
 
   /// Check if R2 credentials are configured
   Future<bool> isConfigured() async {

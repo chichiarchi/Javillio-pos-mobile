@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="archer_logo.png" alt="Archer POS Logo" width="120" />
-  <h1>🎯 Archer POS v2</h1>
+  <img src="javillo_logo.png" alt="Javillo POS Logo" width="120" />
+  <h1>🎯 Javillo POS v2</h1>
   <p><strong>A Sleek, Adaptive, Offline-First Point of Sale (POS) System for Android</strong></p>
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0.0+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
@@ -14,13 +14,13 @@
 
 ## 📖 Introduction
 
-**Archer POS v2** is a professional-grade, mobile-first Point of Sale application engineered in Flutter and Dart. Designed to migrate the core business logic of the original Python/PySide6 desktop suite, Archer POS v2 features a fully adaptive interface that scales dynamically across Android smartphones and tablets. Equipped with an offline-first SQLite database (`sqflite`), Provider state management, and real-time barcode scanning, it offers retail businesses a reliable, highly performant tool for everyday transactions, inventory management, and debt tracking.
+**Javillo POS v2** is a professional-grade, mobile-first Point of Sale application engineered in Flutter and Dart. Designed to migrate the core business logic of the original Python/PySide6 desktop suite, Javillo POS v2 features a fully adaptive interface that scales dynamically across Android smartphones and tablets. Equipped with an offline-first SQLite database (`sqflite`), Provider state management, and real-time barcode scanning, it offers retail businesses a reliable, highly performant tool for everyday transactions, inventory management, and debt tracking.
 
 ---
 
 ## 🏗️ System Architecture
 
-Archer POS v2 utilizes a clean architecture model separating the data layers, application state, and dynamic user interface layout.
+Javillo POS v2 utilizes a clean architecture model separating the data layers, application state, and dynamic user interface layout.
 
 ```mermaid
 graph TD
@@ -35,7 +35,7 @@ graph TD
     
     Screens[App Screens] --> Providers[Provider Listeners]
     Providers --> CoreDB[DatabaseHelper SQLite]
-    CoreDB --> SQLite[(archer_pos.db)]
+    CoreDB --> SQLite[(javillo_pos.db)]
 ```
 
 ### 📱 Adaptive UI Design
@@ -47,7 +47,7 @@ The interface adapts dynamically based on screen real estate:
 
 ## 📊 Database Schema (SQLite)
 
-The backend runs on an embedded SQLite database (`archer_pos.db`) loaded directly from assets or initialized dynamically. The schema architecture is diagrammed below:
+The backend runs on an embedded SQLite database (`javillo_pos.db`) loaded directly from assets or initialized dynamically. The schema architecture is diagrammed below:
 
 ```mermaid
 erDiagram
@@ -158,7 +158,7 @@ erDiagram
 
 ## 🔐 Access Control Matrix
 
-Archer POS v2 features granular user privileges to protect business transactions. Any restricted actions performed by **Staff** require an Admin password validation popup to proceed.
+Javillo POS v2 features granular user privileges to protect business transactions. Any restricted actions performed by **Staff** require an Admin password validation popup to proceed.
 
 | System Action | Admin | Staff | Security Bypass Override |
 | :--- | :---: | :---: | :---: |
@@ -256,7 +256,7 @@ lib/
 1. **Clone and Navigate**:
    ```bash
    git clone <repository-url>
-   cd Archer-POS-Mobile
+   cd Javillo-pos-mobile
    ```
 
 2. **Install Flutter Packages**:
@@ -302,4 +302,4 @@ flutter test test/cart_provider_test.dart
 
 ---
 
-*Developed by the Archer POS Engineering Team. For issues or custom setups, reach out via the developer repository portal.*
+*Developed by the Javillo POS Engineering Team. For issues or custom setups, reach out via the developer repository portal.*

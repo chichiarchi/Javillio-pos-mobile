@@ -34,8 +34,8 @@ class _LoginScreenState extends State<LoginScreen>
   late Animation<Offset> _slideAnim;
 
   // ── Gradient colours ──────────────────────────────────────────────────────
-  static const Color _primaryBlue = Color(0xFF0072FF);
-  static const Color _secondaryBlue = Color(0xFF00C6FF);
+  static const Color _primaryGreen = Color(0xFF0D7A5F);
+  static const Color _secondaryTeal = Color(0xFF0EA5A0);
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
   @override
@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen>
           message,
           style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         ),
-        backgroundColor: isError ? const Color(0xFFEF4444) : _primaryBlue,
+        backgroundColor: isError ? const Color(0xFFEF4444) : _primaryGreen,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         margin: const EdgeInsets.all(16),
@@ -260,7 +260,7 @@ class _LoginScreenState extends State<LoginScreen>
                   labelStyle: TextStyle(color: cs.onSurface.withOpacity(0.6)),
                   hintText: hint,
                   hintStyle: TextStyle(color: cs.onSurface.withOpacity(0.4)),
-                  prefixIcon: Icon(icon, color: isDark ? cs.primary : _primaryBlue),
+                  prefixIcon: Icon(icon, color: isDark ? cs.primary : _primaryGreen),
                   suffixIcon: obscure
                       ? IconButton(
                           icon: Icon(
@@ -278,7 +278,7 @@ class _LoginScreenState extends State<LoginScreen>
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide:
-                        BorderSide(color: isDark ? cs.primary : _primaryBlue, width: 2),
+                        BorderSide(color: isDark ? cs.primary : _primaryGreen, width: 2),
                   ),
                 ),
                 onSubmitted: (_) => Navigator.of(ctx).pop(controller.text),
@@ -325,9 +325,9 @@ class _LoginScreenState extends State<LoginScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF0072FF),
-              Color(0xFF00C6FF),
-              Color(0xFFE8EEF2),
+              Color(0xFF0D7A5F),
+              Color(0xFF0EA5A0),
+              Color(0xFFE8F5F0),
             ],
             stops: [0.0, 0.4, 1.0],
           ),
@@ -369,7 +369,7 @@ class _LoginScreenState extends State<LoginScreen>
         border: isDark ? Border.all(color: const Color(0xFF334155)) : null,
         boxShadow: [
           BoxShadow(
-            color: isDark ? Colors.black.withOpacity(0.3) : const Color(0xFF0072FF).withOpacity(0.18),
+            color: isDark ? Colors.black.withOpacity(0.3) : const Color(0xFF0D7A5F).withOpacity(0.18),
             blurRadius: 40,
             offset: const Offset(0, 16),
           ),
@@ -392,10 +392,10 @@ class _LoginScreenState extends State<LoginScreen>
             // ── Title ─────────────────────────────────────────────────
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
-                colors: [_primaryBlue, _secondaryBlue],
+                colors: [_primaryGreen, _secondaryTeal],
               ).createShader(bounds),
               child: Text(
-                'ARCHER POS',
+                'JAVILLO POS',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 28,
@@ -431,7 +431,7 @@ class _LoginScreenState extends State<LoginScreen>
                 hintText: 'Enter your username',
                 hintStyle: TextStyle(color: cs.onSurface.withOpacity(0.4)),
                 prefixIcon: const Icon(Icons.person_outline,
-                    color: _primaryBlue),
+                    color: _primaryGreen),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12)),
                 enabledBorder: OutlineInputBorder(
@@ -441,7 +441,7 @@ class _LoginScreenState extends State<LoginScreen>
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      BorderSide(color: isDark ? cs.primary : _primaryBlue, width: 2),
+                      BorderSide(color: isDark ? cs.primary : _primaryGreen, width: 2),
                 ),
                 filled: true,
                 fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
@@ -468,7 +468,7 @@ class _LoginScreenState extends State<LoginScreen>
                 hintText: 'Enter your password',
                 hintStyle: TextStyle(color: cs.onSurface.withOpacity(0.4)),
                 prefixIcon:
-                    const Icon(Icons.lock_outline, color: _primaryBlue),
+                    const Icon(Icons.lock_outline, color: _primaryGreen),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscurePassword
@@ -488,7 +488,7 @@ class _LoginScreenState extends State<LoginScreen>
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      BorderSide(color: isDark ? cs.primary : _primaryBlue, width: 2),
+                      BorderSide(color: isDark ? cs.primary : _primaryGreen, width: 2),
                 ),
                 filled: true,
                 fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
@@ -511,7 +511,7 @@ class _LoginScreenState extends State<LoginScreen>
               child: TextButton(
                 onPressed: _isLoading ? null : _handleForgotPassword,
                 style: TextButton.styleFrom(
-                  foregroundColor: isDark ? cs.primary : _primaryBlue,
+                  foregroundColor: isDark ? cs.primary : _primaryGreen,
                   padding: const EdgeInsets.symmetric(
                       horizontal: 12, vertical: 8),
                 ),
@@ -520,9 +520,9 @@ class _LoginScreenState extends State<LoginScreen>
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? cs.primary : _primaryBlue,
+                    color: isDark ? cs.primary : _primaryGreen,
                     decoration: TextDecoration.underline,
-                    decorationColor: isDark ? cs.primary : _primaryBlue,
+                    decorationColor: isDark ? cs.primary : _primaryGreen,
                   ),
                 ),
               ),
@@ -531,7 +531,7 @@ class _LoginScreenState extends State<LoginScreen>
 
             // ── Version footer ─────────────────────────────────────────
             Text(
-              'Archer POS v2.0.0',
+              'Javillo POS v2.0.0',
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 11,
@@ -553,12 +553,12 @@ class _LoginScreenState extends State<LoginScreen>
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_primaryBlue, _secondaryBlue],
+            colors: [_primaryGreen, _secondaryTeal],
           ),
           borderRadius: BorderRadius.circular(22),
           boxShadow: [
             BoxShadow(
-              color: _primaryBlue.withOpacity(0.35),
+              color: _primaryGreen.withOpacity(0.35),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -580,7 +580,7 @@ class _LoginScreenState extends State<LoginScreen>
         gradient: _isLoading
             ? null
             : const LinearGradient(
-                colors: [_primaryBlue, _secondaryBlue],
+                colors: [_primaryGreen, _secondaryTeal],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
@@ -590,7 +590,7 @@ class _LoginScreenState extends State<LoginScreen>
             ? null
             : [
                 BoxShadow(
-                  color: _primaryBlue.withOpacity(0.40),
+                  color: _primaryGreen.withOpacity(0.40),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),

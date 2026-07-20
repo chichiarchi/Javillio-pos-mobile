@@ -45,7 +45,7 @@ class POSScreenState extends State<POSScreen> {
   final FocusNode _qtyFocus = FocusNode();
 
   DateTime? _lastScanTime;
-  static const _beepChannel = MethodChannel('com.example.archer_pos/beep');
+  static const _beepChannel = MethodChannel('com.example.javillo_pos/beep');
 
   // Camera Barcode Scanner State
   bool _isCameraActive = false;

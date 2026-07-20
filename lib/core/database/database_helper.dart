@@ -21,7 +21,7 @@ class DatabaseHelper {
 
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'archer_pos.db');
+    final path = join(dbPath, 'javillo_pos.db');
 
     bool exists = await databaseExists(path);
 
@@ -35,7 +35,7 @@ class DatabaseHelper {
 
       // Copy from assets
       try {
-        ByteData data = await rootBundle.load('assets/db/archer_pos.db');
+        ByteData data = await rootBundle.load('assets/db/javillo_pos.db');
         List<int> bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
         await File(path).writeAsBytes(bytes, flush: true);
         print("Database successfully copied from assets.");
