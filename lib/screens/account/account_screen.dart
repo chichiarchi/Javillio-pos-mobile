@@ -13,6 +13,7 @@ import '../../core/providers/auth_provider.dart';
 import '../../core/providers/theme_provider.dart';
 import '../../core/utils/constants.dart';
 import '../../core/utils/r2_sync_service.dart';
+import '../../core/utils/r2_backup_service.dart';
 
 class AccountScreen extends StatefulWidget {
   final String username;
@@ -54,6 +55,11 @@ class AccountScreenState extends State<AccountScreen> {
   bool _isSavingR2 = false;
   bool _cameraBarcodeEnabled = true;
 
+  // R2 Backup states
+  bool _r2AutoBackup = true;
+  String _r2LastBackupTime = 'Never';
+  bool _isR2BackingUp = false;
+
   List<Map<String, dynamic>> _users = [];
   bool _loadingUsers = false;
 
@@ -84,6 +90,16 @@ class AccountScreenState extends State<AccountScreen> {
         _r2AutoSync = autoSync != 'false';
         _r2LastSync = lastSync ?? 'Never';
         _cameraBarcodeEnabled = camVal != 'false';
+      });
+    }
+
+    // Load backup settings
+    final autoBackupVal  = await DatabaseHelper.instance.getSetting(R2BackupService.keyAutoBackup);
+    final lastBackupTime = await DatabaseHelper.instance.getSetting(R2BackupService.keyLastBackupTime);
+    if (mounted) {
+      setState(() {
+        _r2AutoBackup    = autoBackupVal != 'false';
+        _r2LastBackupTime = lastBackupTime ?? 'Never';
       });
     }
   }
@@ -129,6 +145,21 @@ class AccountScreenState extends State<AccountScreen> {
         setState(() {
           _r2LastSync = lastSync ?? 'Never';
         });
+      } else {
+        _showSnackBar(result['message'] as String, isError: true);
+      }
+    }
+  }
+
+  Future<void> _runManualBackup() async {
+    setState(() => _isR2BackingUp = true);
+    final result = await R2BackupService.instance.runManualBackup();
+    if (mounted) {
+      setState(() => _isR2BackingUp = false);
+      if (result['success'] == true) {
+        _showSnackBar(result['message'] as String);
+        final lastTime = await DatabaseHelper.instance.getSetting(R2BackupService.keyLastBackupTime);
+        setState(() => _r2LastBackupTime = lastTime ?? 'Never');
       } else {
         _showSnackBar(result['message'] as String, isError: true);
       }
@@ -1044,7 +1075,95 @@ class AccountScreenState extends State<AccountScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // Database Management Card
+                // ── R2 Cloud Backup Card ──────────────────────────────────
+                Card(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: cardBorder)),
+                  elevation: 0,
+                  color: cardColor,
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.cloud_upload, color: cs.primary, size: 28),
+                            const SizedBox(width: 10),
+                            Text('R2 Cloud Backup', style: sectionTitleStyle),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Automatically backs up your local database to Cloudflare R2 every day at 5:00 PM. '
+                          'If the app was closed at 5 PM, the backup runs on the next app launch.',
+                          style: sectionSubStyle,
+                        ),
+                        const Divider(height: 28),
+
+                        if (widget.userRole.toLowerCase() == 'admin') ...[
+                          // Auto-backup toggle
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              'Daily Auto-Backup at 5:00 PM',
+                              style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 14),
+                            ),
+                            subtitle: Text(
+                              'Uploads a full database snapshot to R2 once per day. '
+                              'Uses the same R2 credentials configured above.',
+                              style: GoogleFonts.inter(fontSize: 12, color: cs.onSurface.withOpacity(0.55)),
+                            ),
+                            value: _r2AutoBackup,
+                            onChanged: (val) async {
+                              setState(() => _r2AutoBackup = val);
+                              await DatabaseHelper.instance.setSetting(
+                                  R2BackupService.keyAutoBackup, val.toString());
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+
+                        // Status + manual backup button
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Backup Status',
+                                    style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 14)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Last backup: ${_r2LastBackupTime == 'Never' ? 'Never' : _formatBackupTime(_r2LastBackupTime)}',
+                                  style: GoogleFonts.inter(fontSize: 13, color: cs.onSurface.withOpacity(0.55)),
+                                ),
+                              ],
+                            ),
+                            ElevatedButton.icon(
+                              onPressed: _isR2BackingUp ? null : _runManualBackup,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF7C3AED),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                              ),
+                              icon: _isR2BackingUp
+                                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                                  : const Icon(Icons.backup, size: 18),
+                              label: Text(
+                                _isR2BackingUp ? 'BACKING UP...' : 'BACKUP NOW',
+                                style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+
                 Card(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: cardBorder)),
                   elevation: 0,
@@ -1115,5 +1234,23 @@ class AccountScreenState extends State<AccountScreen> {
         },
       ),
     );
+  }
+
+  /// Formats an ISO-8601 backup timestamp into a readable label,
+  /// e.g. "Jul 20 • 5:03 PM"
+  String _formatBackupTime(String iso) {
+    try {
+      final dt = DateTime.parse(iso).toLocal();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun',
+                      'Jul','Aug','Sep','Oct','Nov','Dec'];
+      final m   = months[dt.month - 1];
+      final d   = dt.day;
+      final h   = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+      final min = dt.minute.toString().padLeft(2, '0');
+      final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+      return '$m $d • $h:$min $ampm';
+    } catch (_) {
+      return iso;
+    }
   }
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/theme_provider.dart';
 import '../../core/utils/constants.dart';
+import '../../core/utils/r2_backup_service.dart';
 import '../login/login_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../pos/pos_screen.dart';
@@ -69,7 +70,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
 
   static const List<_NavItem> _navItems = [
@@ -100,6 +101,60 @@ class _MainScreenState extends State<MainScreen> {
       AccountScreen(key: _accountKey, username: widget.username, userRole: widget.userRole),
       PaymentNotesScreen(key: _paymentNotesKey, userRole: widget.userRole),
     ];
+  }
+
+  // ── Lifecycle ────────────────────────────────────────────────────────────
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Run backup check shortly after login (catches missed 5 PM backups)
+    Future.delayed(const Duration(seconds: 3), _checkScheduledBackup);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Called whenever the app returns to foreground — re-checks the schedule.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkScheduledBackup();
+    }
+  }
+
+  Future<void> _checkScheduledBackup() async {
+    final result = await R2BackupService.instance.checkAndRunScheduledBackup();
+    if (result['ran'] == true && mounted) {
+      final ok  = result['success'] as bool;
+      final msg = result['message'] as String;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(
+                ok ? Icons.cloud_done : Icons.cloud_off,
+                color: Colors.white,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  ok ? '🗄️ Daily backup: $msg' : '⚠️ Backup: $msg',
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: ok ? const Color(0xFF059669) : const Color(0xFFDC2626),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
   }
 
   void _onTabChanged(int index) {
