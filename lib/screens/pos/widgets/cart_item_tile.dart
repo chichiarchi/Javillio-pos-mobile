@@ -125,29 +125,47 @@ class _CartItemTileState extends State<CartItemTile>
   }
 
   Future<void> _showChangeQtyDialog() async {
-    final controller =
-        TextEditingController(text: _formatQty(widget.item.quantity));
+    final controller = TextEditingController(text: _formatQty(widget.item.quantity));
     final result = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMD),
-        ),
-        title: Text(
-          'Change Quantity',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusMD)),
+        title: Text('Change Quantity', style: GoogleFonts.inter(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(widget.item.name, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textMuted)),
+            const SizedBox(height: 16),
             TextField(
               controller: controller,
               readOnly: true,
               showCursor: true,
               decoration: InputDecoration(
                 labelText: 'Quantity',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppConstants.radiusSM),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppConstants.radiusSM)),
+                prefixIcon: const Icon(Icons.production_quantity_limits, size: 20),
+                suffixIcon: Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<int>(
+                      icon: const Icon(Icons.arrow_drop_down),
+                      isDense: true,
+                      menuMaxHeight: 300,
+                      items: List.generate(
+                        500,
+                        (i) => DropdownMenuItem<int>(
+                          value: i + 1,
+                          child: Text('${i + 1}', style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13)),
+                        ),
+                      ),
+                      onChanged: (val) {
+                        if (val != null) {
+                          controller.text = val.toString();
+                        }
+                      },
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -161,10 +179,7 @@ class _CartItemTileState extends State<CartItemTile>
                   Navigator.pop(ctx, v);
                 } else {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(
-                      content: Text('Minimum quantity is 0.1'),
-                      duration: Duration(seconds: 2),
-                    ),
+                    const SnackBar(content: Text('Minimum quantity is 0.1'), duration: Duration(seconds: 2)),
                   );
                 }
               },
@@ -180,9 +195,7 @@ class _CartItemTileState extends State<CartItemTile>
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppConstants.radiusSM),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusSM)),
             ),
             onPressed: () {
               final v = double.tryParse(controller.text);
@@ -190,10 +203,7 @@ class _CartItemTileState extends State<CartItemTile>
                 Navigator.pop(ctx, v);
               } else {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(
-                    content: Text('Minimum quantity is 0.1'),
-                    duration: Duration(seconds: 2),
-                  ),
+                  const SnackBar(content: Text('Minimum quantity is 0.1'), duration: Duration(seconds: 2)),
                 );
               }
             },

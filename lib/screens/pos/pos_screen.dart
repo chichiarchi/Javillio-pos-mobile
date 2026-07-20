@@ -18,6 +18,7 @@ import 'widgets/park_recall_dialog.dart';
 import 'widgets/quick_add_dialog.dart';
 import 'widgets/add_product_dialog.dart';
 import 'widgets/numeric_keypad.dart';
+import 'widgets/sale_summary_dialog.dart';
 
 class POSScreen extends StatefulWidget {
   final String userRole;
@@ -696,6 +697,21 @@ class POSScreenState extends State<POSScreen> {
             } catch (pe) {
               _showSnackBar('Printing error: $pe', isError: true);
             }
+          }
+
+          if (mounted) {
+            await showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (ctx) => SaleSummaryDialog(
+                saleId: saleId,
+                totalAmount: cart.total,
+                amountPaid: result['amount_paid'] as double,
+                balanceDue: result['balance_due'] as double,
+                customerName: customerName,
+                itemCount: saleItems.length,
+              ),
+            );
           }
         }
 

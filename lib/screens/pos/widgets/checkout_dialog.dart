@@ -39,6 +39,7 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
   void initState() {
     super.initState();
     _cashController.addListener(_onCashChanged);
+    _customerNameController.addListener(() => setState(() {}));
     _loadCustomers();
   }
 
@@ -83,10 +84,10 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
   }
 
   Future<void> _onConfirm() async {
-    if (_amountPaid < 0) {
+    if (_cashController.text.trim().isEmpty || _amountPaid < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a valid amount paid.'),
+          content: Text('Please enter the payment amount.'),
           backgroundColor: kErrorColor,
         ),
       );
@@ -122,6 +123,8 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
         return;
       }
     }
+
+    if (!mounted) return;
 
     Navigator.of(context).pop({
       'amount_paid': _amountPaid,
@@ -220,15 +223,40 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
               color: cs.onSurface,
             ),
             decoration: InputDecoration(
-              labelText: 'Amount Paid (Cash)',
-              labelStyle: GoogleFonts.inter(fontWeight: FontWeight.w500),
-              prefixIcon: Icon(Icons.payments_outlined, color: cs.primary),
+              labelText: _cashController.text.trim().isEmpty
+                  ? 'Amount Paid (Cash) * (Required)'
+                  : 'Amount Paid (Cash)',
+              labelStyle: GoogleFonts.inter(
+                fontWeight: FontWeight.w600,
+                color: _cashController.text.trim().isEmpty ? cs.error : null,
+              ),
+              errorText: _cashController.text.trim().isEmpty
+                  ? 'Payment amount is required'
+                  : null,
+              prefixIcon: Icon(
+                Icons.payments_outlined,
+                color: _cashController.text.trim().isEmpty ? cs.error : cs.primary,
+              ),
               suffixIcon: IconButton(
                 icon: const Icon(Icons.clear),
                 onPressed: () => _cashController.clear(),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: _cashController.text.trim().isEmpty ? cs.error : cs.outline,
+                  width: _cashController.text.trim().isEmpty ? 1.5 : 1.0,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: _cashController.text.trim().isEmpty ? cs.error : cs.primary,
+                  width: 2.0,
+                ),
               ),
             ),
           ),
@@ -251,7 +279,7 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
           const SizedBox(height: 20),
 
           // Reactive Change / Balance Due Display
-          if (_amountPaid > 0)
+          if (_cashController.text.trim().isNotEmpty)
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.all(16),
@@ -352,13 +380,35 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
             if (!_isNewCustomer) ...[
               DropdownButtonFormField<int>(
                 decoration: InputDecoration(
-                  labelText: 'Select Debtor',
+                  labelText: _selectedCustomerId == null ? 'Select Debtor * (Required)' : 'Select Debtor *',
+                  labelStyle: TextStyle(
+                    color: _selectedCustomerId == null ? cs.error : null,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  errorText: _selectedCustomerId == null ? 'Please select a debtor for balance sales' : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  prefixIcon: const Icon(Icons.person_search_outlined),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: _selectedCustomerId == null ? cs.error : cs.outline,
+                      width: _selectedCustomerId == null ? 1.5 : 1.0,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: _selectedCustomerId == null ? cs.error : cs.primary,
+                      width: 2.0,
+                    ),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.person_search_outlined,
+                    color: _selectedCustomerId == null ? cs.error : null,
+                  ),
                 ),
-                value: _selectedCustomerId,
+                initialValue: _selectedCustomerId,
                 items: _allCustomers.map((c) {
                   final id = c['id'] as int;
                   final phone = c['phone']?.toString().trim() ?? '';
@@ -443,9 +493,36 @@ class _CheckoutDialogState extends State<CheckoutDialog> {
               TextField(
                 controller: _customerNameController,
                 decoration: InputDecoration(
-                  labelText: 'Customer Name *',
+                  labelText: _customerNameController.text.trim().isEmpty
+                      ? 'Customer Name * (Required)'
+                      : 'Customer Name *',
+                  labelStyle: TextStyle(
+                    color: _customerNameController.text.trim().isEmpty ? cs.error : null,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  errorText: _customerNameController.text.trim().isEmpty
+                      ? 'Customer Name is required for balance sales'
+                      : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: _customerNameController.text.trim().isEmpty ? cs.error : cs.outline,
+                      width: _customerNameController.text.trim().isEmpty ? 1.5 : 1.0,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: _customerNameController.text.trim().isEmpty ? cs.error : cs.primary,
+                      width: 2.0,
+                    ),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.person_outline,
+                    color: _customerNameController.text.trim().isEmpty ? cs.error : null,
                   ),
                 ),
               ),
