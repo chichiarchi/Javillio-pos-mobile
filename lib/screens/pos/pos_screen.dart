@@ -39,6 +39,9 @@ class POSScreen extends StatefulWidget {
 class POSScreenState extends State<POSScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
+  final FocusNode _keyboardListenerFocus = FocusNode();
+  final StringBuffer _hardwareScanBuffer = StringBuffer();
+  DateTime? _lastHardwareKeyTime;
   List<Map<String, dynamic>> _searchSuggestions = [];
   bool _showSuggestions = false;
   int _quantity = 1;
@@ -74,6 +77,48 @@ class POSScreenState extends State<POSScreen> {
         _searchFocus.requestFocus();
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant POSScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          FocusScope.of(context).requestFocus(_searchFocus);
+        }
+      });
+    }
+  }
+
+  void _handleHardwareKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
+
+    final now = DateTime.now();
+    if (_lastHardwareKeyTime != null && now.difference(_lastHardwareKeyTime!).inMilliseconds > 500) {
+      _hardwareScanBuffer.clear();
+    }
+    _lastHardwareKeyTime = now;
+
+    if (event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      if (_hardwareScanBuffer.isNotEmpty) {
+        final code = _hardwareScanBuffer.toString().trim();
+        _hardwareScanBuffer.clear();
+        if (code.isNotEmpty) {
+          _addItemByBarcode(code);
+          if (mounted) {
+            FocusScope.of(context).requestFocus(_searchFocus);
+          }
+        }
+      }
+    } else if (event.character != null && event.character!.isNotEmpty) {
+      if (event.character!.codeUnitAt(0) >= 32) {
+        _hardwareScanBuffer.write(event.character);
+        if (!_searchFocus.hasFocus) {
+          FocusScope.of(context).requestFocus(_searchFocus);
+        }
+      }
+    }
   }
 
   Future<void> _loadScannerSetting() async {
@@ -180,6 +225,7 @@ class POSScreenState extends State<POSScreen> {
     _searchController.dispose();
     _searchFocus.removeListener(_onSearchFocusChange);
     _searchFocus.dispose();
+    _keyboardListenerFocus.dispose();
     _qtyController.dispose();
     _qtyFocus.removeListener(_onQtyFocusChange);
     _qtyFocus.dispose();
@@ -369,6 +415,14 @@ class POSScreenState extends State<POSScreen> {
 
   void refresh() {
     _loadSuggestions();
+    _loadScannerSetting();
+    if (mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          FocusScope.of(context).requestFocus(_searchFocus);
+        }
+      });
+    }
   }
 
   Future<void> _loadSuggestions() async {
@@ -868,11 +922,24 @@ class POSScreenState extends State<POSScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isTablet = constraints.maxWidth >= 768;
-        return isTablet ? _buildTabletLayout(constraints) : _buildPhoneLayout();
-      },
+    return KeyboardListener(
+      focusNode: _keyboardListenerFocus,
+      autofocus: true,
+      onKeyEvent: _handleHardwareKeyEvent,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          if (!_searchFocus.hasFocus && !_qtyFocus.hasFocus) {
+            FocusScope.of(context).requestFocus(_searchFocus);
+          }
+        },
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isTablet = constraints.maxWidth >= 768;
+            return isTablet ? _buildTabletLayout(constraints) : _buildPhoneLayout();
+          },
+        ),
+      ),
     );
   }
 
