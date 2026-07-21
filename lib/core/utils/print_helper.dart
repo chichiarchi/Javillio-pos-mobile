@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
+import '../database/database_helper.dart';
 
 class EscPosGenerator {
   final List<int> bytes = [];
@@ -51,6 +54,54 @@ class EscPosGenerator {
 class ReceiptPrinter {
   static const _printerChannel = MethodChannel('com.example.javillo_pos/printer');
 
+  static Future<List<Map<String, String>>> getPairedBluetoothDevices() async {
+    if (Platform.isAndroid) {
+      await [
+        Permission.bluetoothConnect,
+        Permission.bluetoothScan,
+        Permission.bluetooth,
+      ].request();
+    }
+
+    try {
+      final List<dynamic>? res = await _printerChannel.invokeMethod('getPairedBluetoothDevices');
+      if (res == null) return [];
+      return res.map((item) => Map<String, String>.from(item as Map)).toList();
+    } on PlatformException catch (e) {
+      throw e.message ?? e.toString();
+    } catch (e) {
+      throw 'Failed to retrieve paired Bluetooth devices: $e';
+    }
+  }
+
+  static Future<void> printTestPage() async {
+    final preferredBtAddress = await DatabaseHelper.instance.getSetting('selected_bt_printer_address');
+    final gen = EscPosGenerator();
+    gen.init();
+    gen.line("3J's Javillo", bold: true, align: 1, doubleWidth: true, doubleHeight: true);
+    gen.line("THIS IS FOR CUSTOMER'S SALES SUMMARY ONLY", bold: true, align: 1);
+    gen.line('------------------------------------------------', align: 1);
+    gen.line('PRINTER TEST PAGE', bold: true, align: 1);
+    gen.line('Priority: USB OTG -> Saved Bluetooth', align: 1);
+    gen.line('Status: Connected & Operational', align: 1);
+    gen.line('------------------------------------------------', align: 1);
+    gen.line("THIS IS NOT AN OFFICIAL RECEIPT", bold: true, align: 1);
+    gen.feed(3);
+    gen.cut();
+
+    final bytes = Uint8List.fromList(gen.bytes);
+    try {
+      await _printerChannel.invokeMethod('printRaw', {
+        'bytes': bytes,
+        'preferredBtAddress': preferredBtAddress,
+      });
+    } on PlatformException catch (e) {
+      throw e.message ?? e.toString();
+    } catch (e) {
+      throw 'An unexpected print error occurred: $e';
+    }
+  }
+
   static Future<void> printReceipt({
     required int saleId,
     required String timestamp,
@@ -60,34 +111,47 @@ class ReceiptPrinter {
     required double balanceDue,
     required String? customerName,
     required List<Map<String, dynamic>> items,
+    int paperWidth = 80, // Default to 80mm (Vozy G80 compatible: 48 columns)
   }) async {
+    final preferredBtAddress = await DatabaseHelper.instance.getSetting('selected_bt_printer_address');
     final gen = EscPosGenerator();
     gen.init();
 
-    // 58mm printer has 32 columns wide using Font A (standard)
+    // 80mm Vozy G80 standard Font A has 48 columns wide
+    // 58mm printer has 32 columns wide
+    final int maxCols = paperWidth == 80 ? 48 : 32;
+    final String divider = '-' * maxCols;
+
+    // Header Title (Bigger & Bolder)
+    gen.line("3J's Javillo", bold: true, align: 1, doubleWidth: true, doubleHeight: true);
     
-    // Title centered, bold, tall size (no double-width to avoid wrapping on 58mm paper)
-    gen.line("JAVILLO'S MART", bold: true, align: 1, doubleHeight: true);
-    gen.line('--------------------------------', align: 1); // 32 characters
+    // Explicit Disclaimer (Top)
+    gen.line("THIS IS FOR CUSTOMER'S SALES SUMMARY ONLY", bold: true, align: 1);
+    gen.line(divider, align: 1);
 
     // Metadata
     String dateStr = timestamp;
     try {
       dateStr = DateFormat('yyyy-MM-dd HH:mm').format(DateTime.parse(timestamp));
     } catch (_) {}
+    gen.line('Receipt #: $saleId');
     gen.line('Date: $dateStr');
     gen.line('Cashier: $cashier');
     if (customerName != null && customerName.trim().isNotEmpty) {
       gen.line('Customer: $customerName');
     }
-    gen.line('--------------------------------', align: 1);
+    gen.line(divider, align: 1);
 
     // Items Header
-    final headerQty = 'Qty '.padRight(4);
-    final headerPrice = 'Price'.padLeft(10);
-    final headerName = 'Item'.padRight(18);
+    final int qtyWidth = 4;
+    final int priceWidth = maxCols == 48 ? 14 : 10;
+    final int nameWidth = maxCols - qtyWidth - priceWidth;
+
+    final headerQty = 'Qty '.padRight(qtyWidth);
+    final headerPrice = 'Price'.padLeft(priceWidth);
+    final headerName = 'Item'.padRight(nameWidth);
     gen.line('$headerQty$headerName$headerPrice', bold: true);
-    gen.line('--------------------------------', align: 1);
+    gen.line(divider, align: 1);
 
     final commaFormatter = NumberFormat('#,##0.00', 'en_PH');
     String formatPrice(double amount) => commaFormatter.format(amount);
@@ -98,23 +162,19 @@ class ReceiptPrinter {
       final price = (item['price'] as num).toDouble();
       final name = item['product_name'] as String;
 
-      // Layout columns:
-      // Qty is 4 chars (e.g. "1   ")
-      // Price is 10 chars (e.g. "    500.00")
-      // Name gets remaining 18 chars
-      final qtyStr = qty.toStringAsFixed(0).padRight(4);
-      final priceStr = formatPrice(qty * price).padLeft(10);
+      final qtyStr = qty.toStringAsFixed(0).padRight(qtyWidth);
+      final priceStr = formatPrice(qty * price).padLeft(priceWidth);
       
       String nameStr = name;
-      if (nameStr.length > 18) {
-        nameStr = nameStr.substring(0, 15) + '...';
+      if (nameStr.length > nameWidth) {
+        nameStr = nameStr.substring(0, nameWidth - 3) + '...';
       } else {
-        nameStr = nameStr.padRight(18);
+        nameStr = nameStr.padRight(nameWidth);
       }
       
       gen.line('$qtyStr$nameStr$priceStr');
     }
-    gen.line('--------------------------------', align: 1);
+    gen.line(divider, align: 1);
 
     // Totals
     final change = amountPaid > totalAmount ? amountPaid - totalAmount : 0.0;
@@ -124,22 +184,33 @@ class ReceiptPrinter {
     final balanceStr = formatPrice(balanceDue);
     final changeStr = formatPrice(change);
 
-    gen.line('TOTAL: ${totalStr.padLeft(25)}', bold: true);
-    gen.line('Amount Paid: ${paidStr.padLeft(19)}');
+    final int totalPad = maxCols - 7;
+    final int paidPad = maxCols - 13;
+    final int balancePad = maxCols - 13;
+    final int changePad = maxCols - 8;
+
+    gen.line('TOTAL: ${totalStr.padLeft(totalPad > 0 ? totalPad : 1)}', bold: true);
+    gen.line('Amount Paid: ${paidStr.padLeft(paidPad > 0 ? paidPad : 1)}');
     if (balanceDue > 0) {
-      gen.line('Balance Due: ${balanceStr.padLeft(19)}', bold: true);
+      gen.line('Balance Due: ${balanceStr.padLeft(balancePad > 0 ? balancePad : 1)}', bold: true);
     } else {
-      gen.line('Change: ${changeStr.padLeft(24)}');
+      gen.line('Change: ${changeStr.padLeft(changePad > 0 ? changePad : 1)}');
     }
     
-    gen.line('--------------------------------', align: 1);
+    gen.line(divider, align: 1);
+    
+    // Explicit Disclaimer (Bottom) & Footer
+    gen.line("THIS IS NOT AN OFFICIAL RECEIPT", bold: true, align: 1);
     gen.line('Thank you for your purchase!', align: 1);
     gen.feed(3);
     gen.cut();
 
     final bytes = Uint8List.fromList(gen.bytes);
     try {
-      await _printerChannel.invokeMethod('printRaw', {'bytes': bytes});
+      await _printerChannel.invokeMethod('printRaw', {
+        'bytes': bytes,
+        'preferredBtAddress': preferredBtAddress,
+      });
     } on PlatformException catch (e) {
       throw e.message ?? e.toString();
     } catch (e) {

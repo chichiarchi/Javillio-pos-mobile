@@ -14,6 +14,7 @@ import '../../core/providers/theme_provider.dart';
 import '../../core/utils/constants.dart';
 import '../../core/utils/r2_sync_service.dart';
 import '../../core/utils/r2_backup_service.dart';
+import '../../core/utils/print_helper.dart';
 
 class AccountScreen extends StatefulWidget {
   final String username;
@@ -60,6 +61,11 @@ class AccountScreenState extends State<AccountScreen> {
   String _r2LastBackupTime = 'Never';
   bool _isR2BackingUp = false;
 
+  // Printer settings states
+  String? _selectedBtName;
+  String? _selectedBtAddress;
+  bool _isTestingPrinter = false;
+
   List<Map<String, dynamic>> _users = [];
   bool _loadingUsers = false;
 
@@ -68,6 +74,141 @@ class AccountScreenState extends State<AccountScreen> {
     super.initState();
     _loadUsers();
     _loadR2Settings();
+    _loadPrinterSettings();
+  }
+
+  Future<void> _loadPrinterSettings() async {
+    final btName = await DatabaseHelper.instance.getSetting('selected_bt_printer_name');
+    final btAddr = await DatabaseHelper.instance.getSetting('selected_bt_printer_address');
+    if (mounted) {
+      setState(() {
+        _selectedBtName = btName;
+        _selectedBtAddress = btAddr;
+      });
+    }
+  }
+
+  Future<void> _showBluetoothDeviceSelectorDialog() async {
+    List<Map<String, String>> devices = [];
+    try {
+      devices = await ReceiptPrinter.getPairedBluetoothDevices();
+    } catch (e) {
+      if (mounted) {
+        _showSnackBar(e.toString(), isError: true);
+      }
+      return;
+    }
+    if (!mounted) return;
+
+    if (devices.isEmpty) {
+      _showSnackBar('No paired Bluetooth devices detected. Ensure Bluetooth is ON and your printer is paired in Android Settings.', isError: true);
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.bluetooth_searching, color: Color(0xFF2563EB)),
+            const SizedBox(width: 10),
+            Text('Select Bluetooth Printer', style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 18)),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Select your paired thermal receipt printer (e.g. Vozy G80). The app will remember this printer automatically.',
+                style: GoogleFonts.inter(fontSize: 13, color: kTextSecondary),
+              ),
+              const SizedBox(height: 12),
+              const Divider(),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 280),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: devices.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final dev = devices[index];
+                    final name = dev['name'] ?? 'Unknown Device';
+                    final address = dev['address'] ?? '';
+                    final isSelected = _selectedBtAddress == address;
+
+                    return ListTile(
+                      leading: Icon(
+                        Icons.print,
+                        color: isSelected ? kPrimaryColor : Colors.grey,
+                      ),
+                      title: Text(
+                        name,
+                        style: GoogleFonts.inter(fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600, fontSize: 14),
+                      ),
+                      subtitle: Text(
+                        address,
+                        style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                      trailing: isSelected ? Icon(Icons.check_circle, color: kPrimaryColor) : null,
+                      onTap: () async {
+                        await DatabaseHelper.instance.setSetting('selected_bt_printer_name', name);
+                        await DatabaseHelper.instance.setSetting('selected_bt_printer_address', address);
+                        if (mounted) {
+                          setState(() {
+                            _selectedBtName = name;
+                            _selectedBtAddress = address;
+                          });
+                          Navigator.of(ctx).pop();
+                          _showSnackBar('Saved Bluetooth printer: $name 🎉');
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          if (_selectedBtAddress != null && _selectedBtAddress!.isNotEmpty)
+            TextButton(
+              onPressed: () async {
+                await DatabaseHelper.instance.setSetting('selected_bt_printer_name', '');
+                await DatabaseHelper.instance.setSetting('selected_bt_printer_address', '');
+                if (mounted) {
+                  setState(() {
+                    _selectedBtName = null;
+                    _selectedBtAddress = null;
+                  });
+                  Navigator.of(ctx).pop();
+                  _showSnackBar('Cleared saved Bluetooth printer setting.');
+                }
+              },
+              child: Text('Clear Selection', style: GoogleFonts.inter(color: kErrorColor)),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text('Cancel', style: GoogleFonts.inter(color: kTextSecondary)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _testPrinter() async {
+    setState(() => _isTestingPrinter = true);
+    try {
+      await ReceiptPrinter.printTestPage();
+      _showSnackBar('Test page printed successfully! 🎉');
+    } catch (e) {
+      _showSnackBar('Printer test failed: $e', isError: true);
+    } finally {
+      if (mounted) setState(() => _isTestingPrinter = false);
+    }
   }
 
   Future<void> _loadR2Settings() async {
@@ -830,6 +971,131 @@ class AccountScreenState extends State<AccountScreen> {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Thermal Receipt Printer Card
+                Card(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: cardBorder)),
+                  elevation: 0,
+                  color: cardColor,
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.print_rounded, color: cs.primary, size: 28),
+                            const SizedBox(width: 10),
+                            Text('Thermal Receipt Printer', style: sectionTitleStyle),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Configure 80mm thermal receipt printer (Vozy G80). Priority is automatically given to USB OTG connection when plugged in.',
+                          style: sectionSubStyle,
+                        ),
+                        const Divider(height: 28),
+                        
+                        // Priority Badge
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: cs.primary.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: cs.primary.withOpacity(0.2)),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.star_rounded, color: cs.primary, size: 20),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Priority 1: USB OTG Cable (Auto-detected)\nPriority 2: Saved Bluetooth Printer',
+                                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: cs.onSurface),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Saved Bluetooth Printer Info
+                        Row(
+                          children: [
+                            Container(
+                              width: 44, height: 44,
+                              decoration: BoxDecoration(
+                                color: (_selectedBtAddress != null && _selectedBtAddress!.isNotEmpty ? const Color(0xFF2563EB) : Colors.grey).withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.bluetooth,
+                                color: _selectedBtAddress != null && _selectedBtAddress!.isNotEmpty ? const Color(0xFF2563EB) : Colors.grey,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _selectedBtName != null && _selectedBtName!.isNotEmpty
+                                        ? _selectedBtName!
+                                        : 'No Bluetooth Printer Saved',
+                                    style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 15, color: cs.onSurface),
+                                  ),
+                                  Text(
+                                    _selectedBtAddress != null && _selectedBtAddress!.isNotEmpty
+                                        ? 'MAC: ${_selectedBtAddress!}'
+                                        : 'Select a paired Bluetooth printer to remember it permanently.',
+                                    style: GoogleFonts.inter(fontSize: 13, color: cs.onSurface.withOpacity(0.55)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: cs.primary,
+                                  foregroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                ),
+                                onPressed: _showBluetoothDeviceSelectorDialog,
+                                icon: const Icon(Icons.bluetooth_searching, size: 18),
+                                label: Text('SELECT PRINTER', style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 13)),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: cs.primary,
+                                  side: BorderSide(color: cs.primary, width: 1.8),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                ),
+                                onPressed: _isTestingPrinter ? null : _testPrinter,
+                                icon: _isTestingPrinter
+                                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : const Icon(Icons.print, size: 18),
+                                label: Text(_isTestingPrinter ? 'TESTING...' : 'TEST PRINT', style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 13)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),

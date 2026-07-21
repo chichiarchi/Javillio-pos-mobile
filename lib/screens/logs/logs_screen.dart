@@ -267,8 +267,24 @@ class LogsScreenState extends State<LogsScreen> {
                     children: [
                       Center(
                         child: Text(
-                          kSystemTitle.toUpperCase(),
-                          style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 22, color: kPrimaryColor),
+                          "3J's Javillo",
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: 0.5, color: kPrimaryColor),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: Colors.blue.shade700),
+                          ),
+                          child: Text(
+                            "THIS IS FOR CUSTOMER'S SALES SUMMARY ONLY",
+                            style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 11, color: Colors.blue.shade900),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -328,6 +344,21 @@ class LogsScreenState extends State<LogsScreen> {
                             Text(formatCurrency(change)),
                           ],
                         ),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: Colors.amber.shade800),
+                          ),
+                          child: Text(
+                            'THIS IS NOT AN OFFICIAL RECEIPT',
+                            style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 11, color: Colors.amber.shade900),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
