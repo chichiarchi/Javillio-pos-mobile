@@ -1218,7 +1218,7 @@ class AccountScreenState extends State<AccountScreen> {
                 ElevatedButton.icon(
                   onPressed: _handleSignOut,
                   icon: const Icon(Icons.exit_to_app, size: 20),
-                  label: Text('SIGN OUT OF JAVILLO POS', style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 15)),
+                  label: Text("SIGN OUT OF JAVILLO'S POS", style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 15)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFDC2626),
                     foregroundColor: Colors.white,

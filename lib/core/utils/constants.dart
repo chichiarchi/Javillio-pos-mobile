@@ -31,7 +31,7 @@ const Color kDarkSurface     = Color(0xFF1A2E25);
 const Color kDarkSurface2    = Color(0xFF064E3B);  // emerald-tinted dark surface
 
 // App system info
-const String kSystemTitle       = 'Javillo POS';
+const String kSystemTitle       = "Javillo's POS";
 const String kMasterRecoveryCode = '10152003';
 
 // Pagination

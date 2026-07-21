@@ -27,20 +27,20 @@ void main() async {
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: const JavilloPOSApp(),
+      child: const JavillosPOSApp(),
     ),
   );
 }
 
-class JavilloPOSApp extends StatelessWidget {
-  const JavilloPOSApp({super.key});
+class JavillosPOSApp extends StatelessWidget {
+  const JavillosPOSApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, _) {
         return MaterialApp(
-          title: 'Javillo POS',
+          title: "Javillo's POS",
           debugShowCheckedModeBanner: false,
           themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           theme: _buildLightTheme(),

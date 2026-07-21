@@ -1,4 +1,4 @@
-/// Represents a product in the Javillo POS inventory.
+/// Represents a product in the Javillo's POS inventory.
 class Product {
   /// Barcode — also used as the unique identifier.
   final String id;

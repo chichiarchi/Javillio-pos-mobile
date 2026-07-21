@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="javillo_logo.png" alt="Javillo POS Logo" width="120" />
-  <h1>🎯 Javillo POS v2</h1>
+  <img src="javillo_logo.png" alt="Javillo's POS Logo" width="120" />
+  <h1>🎯 Javillo's POS v2</h1>
   <p><strong>A Sleek, Adaptive, Offline-First Point of Sale (POS) System for Android</strong></p>
 
   [![Flutter](https://img.shields.io/badge/Flutter-3.0.0+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
@@ -14,13 +14,13 @@
 
 ## 📖 Introduction
 
-**Javillo POS v2** is a professional-grade, mobile-first Point of Sale application engineered in Flutter and Dart. Designed to migrate the core business logic of the original Python/PySide6 desktop suite, Javillo POS v2 features a fully adaptive interface that scales dynamically across Android smartphones and tablets. Equipped with an offline-first SQLite database (`sqflite`), Provider state management, and real-time barcode scanning, it offers retail businesses a reliable, highly performant tool for everyday transactions, inventory management, and debt tracking.
+**Javillo's POS v2** is a professional-grade, mobile-first Point of Sale application engineered in Flutter and Dart. Designed to migrate the core business logic of the original Python/PySide6 desktop suite, Javillo's POS v2 features a fully adaptive interface that scales dynamically across Android smartphones and tablets. Equipped with an offline-first SQLite database (`sqflite`), Provider state management, and real-time barcode scanning, it offers retail businesses a reliable, highly performant tool for everyday transactions, inventory management, and debt tracking.
 
 ---
 
 ## 🏗️ System Architecture
 
-Javillo POS v2 utilizes a clean architecture model separating the data layers, application state, and dynamic user interface layout.
+Javillo's POS v2 utilizes a clean architecture model separating the data layers, application state, and dynamic user interface layout.
 
 ```mermaid
 graph TD
@@ -158,7 +158,7 @@ erDiagram
 
 ## 🔐 Access Control Matrix
 
-Javillo POS v2 features granular user privileges to protect business transactions. Any restricted actions performed by **Staff** require an Admin password validation popup to proceed.
+Javillo's POS v2 features granular user privileges to protect business transactions. Any restricted actions performed by **Staff** require an Admin password validation popup to proceed.
 
 | System Action | Admin | Staff | Security Bypass Override |
 | :--- | :---: | :---: | :---: |
@@ -302,4 +302,4 @@ flutter test test/cart_provider_test.dart
 
 ---
 
-*Developed by the Javillo POS Engineering Team. For issues or custom setups, reach out via the developer repository portal.*
+*Developed by the Javillo's POS Engineering Team. For issues or custom setups, reach out via the developer repository portal.*

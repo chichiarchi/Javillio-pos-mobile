@@ -67,7 +67,7 @@ class ReceiptPrinter {
     // 58mm printer has 32 columns wide using Font A (standard)
     
     // Title centered, bold, tall size (no double-width to avoid wrapping on 58mm paper)
-    gen.line('JAVILLOMART', bold: true, align: 1, doubleHeight: true);
+    gen.line("JAVILLO'S MART", bold: true, align: 1, doubleHeight: true);
     gen.line('--------------------------------', align: 1); // 32 characters
 
     // Metadata

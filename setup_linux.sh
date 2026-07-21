@@ -1,5 +1,5 @@
 #!/bin/bash
-# Javillo POS - Linux Setup & Build Script
+# Javillo's POS - Linux Setup & Build Script
 # Run this once to set up the environment and build the production app.
 
 set -e
@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "============================================"
-echo "  Javillo POS v2 - Linux Setup Script"
+echo "  Javillo's POS v2 - Linux Setup Script"
 echo "============================================"
 
 # 1. Install system dependencies

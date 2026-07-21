@@ -1,4 +1,4 @@
-/// Represents a customer in the Javillo POS system.
+/// Represents a customer in the Javillo's POS system.
 class Customer {
   final int? id;
   final String name;

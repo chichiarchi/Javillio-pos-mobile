@@ -301,7 +301,7 @@ class DashboardScreenState extends State<DashboardScreen>
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Javillo POS',
+                          "Javillo's POS",
                           style: GoogleFonts.inter(
                             fontSize: isTablet ? 22 : 18,
                             fontWeight: FontWeight.w800,

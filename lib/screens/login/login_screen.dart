@@ -395,7 +395,7 @@ class _LoginScreenState extends State<LoginScreen>
                 colors: [_primaryGreen, _secondaryTeal],
               ).createShader(bounds),
               child: Text(
-                'JAVILLO POS',
+                "JAVILLO'S POS",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 28,
@@ -531,7 +531,7 @@ class _LoginScreenState extends State<LoginScreen>
 
             // ── Version footer ─────────────────────────────────────────
             Text(
-              'Javillo POS v2.0.0',
+              "Javillo's POS v2.0.0",
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 11,

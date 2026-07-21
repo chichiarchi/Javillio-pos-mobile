@@ -340,7 +340,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             child: const Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 26),
           ),
           const SizedBox(height: 6),
-          Text('JAVILLO', style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w900, color: cs.primary, letterSpacing: 2)),
+          Text("JAVILLO'S", style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w900, color: cs.primary, letterSpacing: 2)),
           Text('POS', style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w600, color: cs.onSurface.withOpacity(0.4), letterSpacing: 2)),
           const SizedBox(height: 12),
           Container(width: 40, height: 1, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
@@ -482,7 +482,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('JAVILLO POS', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1.5)),
+          Text("JAVILLO'S POS", style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1.5)),
           Text(_currentPageTitle, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w400, color: Colors.white70)),
         ],
       ),
