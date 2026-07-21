@@ -78,7 +78,8 @@ class ReceiptPrinter {
     final preferredBtAddress = await DatabaseHelper.instance.getSetting('selected_bt_printer_address');
     final gen = EscPosGenerator();
     gen.init();
-    gen.line("3J's Javillo", bold: true, align: 1, doubleWidth: true, doubleHeight: true);
+    gen.line("3J's Javillo", bold: true, align: 1, doubleHeight: true);
+    gen.line('');
     gen.line("THIS IS FOR CUSTOMER'S SALES SUMMARY ONLY", bold: true, align: 1);
     gen.line('------------------------------------------------', align: 1);
     gen.line('PRINTER TEST PAGE', bold: true, align: 1);
@@ -122,8 +123,9 @@ class ReceiptPrinter {
     final int maxCols = paperWidth == 80 ? 48 : 32;
     final String divider = '-' * maxCols;
 
-    // Header Title (Bigger & Bolder)
-    gen.line("3J's Javillo", bold: true, align: 1, doubleWidth: true, doubleHeight: true);
+    // Header Title
+    gen.line("3J's Javillo", bold: true, align: 1, doubleHeight: true);
+    gen.line('');
     
     // Explicit Disclaimer (Top)
     gen.line("THIS IS FOR CUSTOMER'S SALES SUMMARY ONLY", bold: true, align: 1);

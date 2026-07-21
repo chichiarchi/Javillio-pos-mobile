@@ -269,20 +269,32 @@ class MainActivity : FlutterActivity() {
     private fun findPrinterDevice(usbManager: UsbManager): UsbDevice? {
         val deviceList = usbManager.deviceList
         for (device in deviceList.values) {
+            val devName = (device.deviceName ?: "").lowercase()
+            val prodName = (device.productName ?: "").lowercase()
+
+            // Explicitly exclude USB scanners, HID input devices, keyboards, and barcode readers
+            if (devName.contains("scanner") || prodName.contains("scanner") || 
+                devName.contains("barcode") || prodName.contains("barcode") ||
+                devName.contains("keyboard") || prodName.contains("keyboard") ||
+                devName.contains("reader") || prodName.contains("reader")) {
+                continue
+            }
+
+            // Priority 1: Check if any interface belongs to USB Printer Class (Class 7)
             for (i in 0 until device.interfaceCount) {
                 val intf = device.getInterface(i)
                 if (intf.interfaceClass == UsbConstants.USB_CLASS_PRINTER) {
                     return device
                 }
             }
-            val name = (device.deviceName ?: "").lowercase()
-            val prod = (device.productName ?: "").lowercase()
-            if (name.contains("printer") || prod.contains("printer") || prod.contains("xprinter") || prod.contains("xp-58") || prod.contains("vozy") || prod.contains("g80") || prod.contains("xp-80") || prod.contains("pos")) {
+
+            // Priority 2: Match printer product/device name keywords
+            if (devName.contains("printer") || prodName.contains("printer") || 
+                prodName.contains("xprinter") || prodName.contains("xp-58") || 
+                prodName.contains("vozy") || prodName.contains("g80") || 
+                prodName.contains("xp-80") || prodName.contains("pos")) {
                 return device
             }
-        }
-        if (deviceList.size == 1) {
-            return deviceList.values.first()
         }
         return null
     }

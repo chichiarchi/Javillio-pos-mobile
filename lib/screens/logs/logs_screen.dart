@@ -269,10 +269,10 @@ class LogsScreenState extends State<LogsScreen> {
                         child: Text(
                           "3J's Javillo",
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: 0.5, color: kPrimaryColor),
+                          style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: 0.5, color: kPrimaryColor),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 12),
                       Center(
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

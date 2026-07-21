@@ -69,6 +69,11 @@ class POSScreenState extends State<POSScreen> {
     _searchFocus.addListener(_onSearchFocusChange);
     _loadSuggestions();
     _loadScannerSetting();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _searchFocus.requestFocus();
+      }
+    });
   }
 
   Future<void> _loadScannerSetting() async {
@@ -719,6 +724,8 @@ class POSScreenState extends State<POSScreen> {
         _showSnackBar('Sale #$saleId completed successfully! 🎉');
       } catch (e) {
         _showSnackBar('Error processing sale: $e', isError: true);
+      } finally {
+        if (mounted) _searchFocus.requestFocus();
       }
     }
   }
@@ -727,6 +734,7 @@ class POSScreenState extends State<POSScreen> {
     final cart = context.read<CartProvider>();
     if (cart.items.isEmpty) {
       _showSnackBar('Nothing to park!', isError: true);
+      if (mounted) _searchFocus.requestFocus();
       return;
     }
 
@@ -763,6 +771,7 @@ class POSScreenState extends State<POSScreen> {
       cart.clearCart();
       _showSnackBar('Sale parked successfully!');
     }
+    if (mounted) _searchFocus.requestFocus();
   }
 
   Future<void> _recallSale() async {
@@ -770,6 +779,7 @@ class POSScreenState extends State<POSScreen> {
     if (!mounted) return;
     if (parked.isEmpty) {
       _showSnackBar('No parked sales found.', isError: true);
+      if (mounted) _searchFocus.requestFocus();
       return;
     }
 
@@ -786,6 +796,7 @@ class POSScreenState extends State<POSScreen> {
         },
       ),
     );
+    if (mounted) _searchFocus.requestFocus();
   }
 
   Future<void> _quickAdd() async {
@@ -808,6 +819,7 @@ class POSScreenState extends State<POSScreen> {
         userId: widget.username,
       );
     }
+    if (mounted) _searchFocus.requestFocus();
   }
 
   Future<bool> _confirmClearCart() async {
@@ -928,6 +940,7 @@ class POSScreenState extends State<POSScreen> {
             final searchField = TextField(
               controller: _searchController,
               focusNode: _searchFocus,
+              autofocus: true,
               decoration: InputDecoration(
                 hintText: isNarrow
                     ? 'Scan or search...'
