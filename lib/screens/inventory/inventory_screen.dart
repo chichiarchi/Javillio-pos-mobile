@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/database/database_helper.dart';
 import '../../core/utils/constants.dart';
@@ -38,17 +41,165 @@ class InventoryScreenState extends State<InventoryScreen> {
 
   bool get _isAdmin => widget.userRole == 'admin';
 
+  // Camera Barcode Scanner State
+  bool _isCameraActive = false;
+  bool _cameraSettingEnabled = true;
+  MobileScannerController? _scannerController;
+  DateTime? _lastScanTime;
+  static const _beepChannel = MethodChannel('com.example.javillo_pos/beep');
+
+  Future<void> _playBeep() async {
+    try {
+      await _beepChannel.invokeMethod('playBeep');
+    } catch (_) {
+      SystemSound.play(SystemSoundType.click);
+    }
+  }
+
   // ── Lifecycle ──────────────────────────────────────────────────────────────
   @override
   void initState() {
     super.initState();
     _loadProducts();
+    _loadScannerSetting();
+  }
+
+  Future<void> _loadScannerSetting() async {
+    final val = await DatabaseHelper.instance.getSetting('camera_barcode_enabled');
+    if (mounted) {
+      setState(() {
+        _cameraSettingEnabled = val != 'false';
+      });
+    }
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scannerController?.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleCamera() async {
+    if (_isCameraActive) {
+      setState(() {
+        _isCameraActive = false;
+      });
+      _scannerController?.dispose();
+      _scannerController = null;
+    } else {
+      final status = await Permission.camera.request();
+      if (status.isGranted) {
+        setState(() {
+          _isCameraActive = true;
+          _scannerController = MobileScannerController(
+            formats: [
+              BarcodeFormat.ean8,
+              BarcodeFormat.ean13,
+              BarcodeFormat.code39,
+              BarcodeFormat.code128,
+              BarcodeFormat.upcA,
+              BarcodeFormat.upcE,
+            ],
+          );
+        });
+      } else {
+        _showSnackBar('Camera permission is required to scan barcodes.', isError: true);
+      }
+    }
+  }
+
+  void _onBarcodeScanned(String code) {
+    final now = DateTime.now();
+    if (_lastScanTime != null && now.difference(_lastScanTime!) < const Duration(seconds: 2)) {
+      return;
+    }
+    _lastScanTime = now;
+    _playBeep();
+    _searchController.text = code;
+    _onSearchChanged(code);
+    _showSnackBar('Scanned: $code');
+  }
+
+  Widget _buildCameraScannerWidget() {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Container(
+      height: 200,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cs.primary, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          MobileScanner(
+            controller: _scannerController,
+            errorBuilder: (context, error, child) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.redAccent, size: 36),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Camera Error: ${error.errorCode.name}',
+                        style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+            onDetect: (capture) {
+              final List<Barcode> barcodes = capture.barcodes;
+              for (final barcode in barcodes) {
+                final String? rawValue = barcode.rawValue;
+                if (rawValue != null && rawValue.isNotEmpty) {
+                  _onBarcodeScanned(rawValue);
+                  break;
+                }
+              }
+            },
+          ),
+          Center(
+            child: Container(
+              width: 240,
+              height: 100,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white.withOpacity(0.6), width: 2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Stack(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 1000),
+                    alignment: Alignment.center,
+                    child: Container(
+                      height: 2,
+                      color: cs.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white),
+              onPressed: _toggleCamera,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   // ── Public refresh callable from MainScreen ────────────────────────────────
@@ -347,6 +498,7 @@ class InventoryScreenState extends State<InventoryScreen> {
         children: [
           _buildHeader(),
           _buildSearchBar(),
+          if (_isCameraActive) _buildCameraScannerWidget(),
           Expanded(
             child: _isLoading
                 ? Center(child: CircularProgressIndicator(color: theme.colorScheme.primary))
@@ -441,7 +593,15 @@ class InventoryScreenState extends State<InventoryScreen> {
         decoration: InputDecoration(
           hintText: 'Search by barcode or product name...',
           hintStyle: GoogleFonts.inter(color: cs.onSurface.withOpacity(0.4), fontSize: 15),
-          prefixIcon: Icon(Icons.search, color: cs.primary),
+          prefixIcon: _cameraSettingEnabled
+              ? IconButton(
+                  icon: Icon(
+                    _isCameraActive ? Icons.camera : Icons.qr_code_scanner,
+                    color: _isCameraActive ? Colors.green : cs.primary,
+                  ),
+                  onPressed: _toggleCamera,
+                )
+              : Icon(Icons.search, color: cs.primary),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
                   icon: Icon(Icons.clear, color: cs.onSurface.withOpacity(0.5)),

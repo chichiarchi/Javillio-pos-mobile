@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../../core/utils/constants.dart';
 
 class ProductFormDialog extends StatefulWidget {
@@ -19,6 +21,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   final TextEditingController _retailPriceController = TextEditingController();
   final TextEditingController _wholesalePriceController = TextEditingController();
   final TextEditingController _categoryController = TextEditingController();
+
+  bool _isCameraActive = false;
+  MobileScannerController? _scannerController;
 
   bool get _isEditMode => widget.initialProduct != null;
 
@@ -45,7 +50,39 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     _retailPriceController.dispose();
     _wholesalePriceController.dispose();
     _categoryController.dispose();
+    _scannerController?.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleCamera() async {
+    if (_isCameraActive) {
+      setState(() {
+        _isCameraActive = false;
+      });
+      _scannerController?.dispose();
+      _scannerController = null;
+    } else {
+      final status = await Permission.camera.request();
+      if (status.isGranted) {
+        setState(() {
+          _isCameraActive = true;
+          _scannerController = MobileScannerController(
+            formats: [
+              BarcodeFormat.ean8,
+              BarcodeFormat.ean13,
+              BarcodeFormat.code39,
+              BarcodeFormat.code128,
+              BarcodeFormat.upcA,
+              BarcodeFormat.upcE,
+            ],
+          );
+        });
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Camera permission is required to scan barcodes.')),
+        );
+      }
+    }
   }
 
   void _onSave() {
@@ -59,6 +96,61 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         'category': _categoryController.text.trim().isEmpty ? null : _categoryController.text.trim(),
       });
     }
+  }
+
+  Widget _buildCameraScannerWidget() {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Container(
+      height: 180,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cs.primary, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          MobileScanner(
+            controller: _scannerController,
+            onDetect: (capture) {
+              final List<Barcode> barcodes = capture.barcodes;
+              for (final barcode in barcodes) {
+                final String? rawValue = barcode.rawValue;
+                if (rawValue != null && rawValue.isNotEmpty) {
+                  setState(() {
+                    _barcodeController.text = rawValue;
+                    _isCameraActive = false;
+                  });
+                  _scannerController?.dispose();
+                  _scannerController = null;
+                  break;
+                }
+              }
+            },
+          ),
+          Center(
+            child: Container(
+              width: 200,
+              height: 80,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white.withOpacity(0.6), width: 2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white, size: 20),
+              onPressed: _toggleCamera,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -85,6 +177,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 ),
                 const SizedBox(height: 16),
                 
+                if (_isCameraActive) _buildCameraScannerWidget(),
+
                 // Barcode
                 TextFormField(
                   controller: _barcodeController,
@@ -95,6 +189,16 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     prefixIcon: const Icon(Icons.qr_code),
+                    suffixIcon: !_isEditMode
+                        ? IconButton(
+                            icon: Icon(
+                              _isCameraActive ? Icons.camera : Icons.qr_code_scanner,
+                              color: _isCameraActive ? Colors.green : kPrimaryColor,
+                            ),
+                            onPressed: _toggleCamera,
+                            tooltip: 'Scan Barcode',
+                          )
+                        : null,
                     fillColor: _isEditMode ? Colors.grey.withOpacity(0.1) : null,
                     filled: _isEditMode,
                   ),
